@@ -6,3 +6,5 @@
 *.jpg binary
 *.gif binary
 *.witnessbak binary
+*.woff2 binary
+*.woff binary

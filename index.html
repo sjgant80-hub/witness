@@ -2,112 +2,382 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>witness — prove your tests have teeth</title>
 <meta name="description" content="A drop-in CI gate that proves your tests actually catch regressions. A mutation gate flips one operator per line and runs your own tests; a surviving mutant is test-theatre. The pass is an un-forgeable, re-runnable Proof-of-Play receipt — paste a hash your code does not produce and verification refuses it. No LLM, zero dependencies, no network calls. Shown landing on vercel/ms.">
-<meta name="color-scheme" content="dark light">
 <style>
-  :root {
-    --bg: #0d1017; --panel: #151a23; --panel2:#0e131b; --ink: #e6edf3; --dim: #9aa7b4; --line: #232a35;
-    --acc: #5ac8a8; --warn: #e0a458; --kill: #6ee7b7; --bad:#f0857d; --live: #7dd3fc; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  :root:not([data-theme="light"]){ color-scheme:dark; }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) { --bg:#f7f9fb; --panel:#fff; --panel2:#f0f3f8; --ink:#141a21; --dim:#586470; --line:#e3e8ee; --acc:#12876a; --warn:#a5610f; --kill:#0d7a54; --bad:#c0392b; --live:#0369a1; color-scheme:light; }
-  }
-  :root[data-theme="dark"]{ --bg:#0d1017; --panel:#151a23; --panel2:#0e131b; --ink:#e6edf3; --dim:#9aa7b4; --line:#232a35; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  .wrap { max-width: 840px; margin: 0 auto; padding: 56px 22px 80px; }
-  @media (max-width:520px){ .wrap { padding: 36px 16px 64px; } h1 { font-size: 2.1rem !important; } }
-  h1 { font-size: 2.6rem; margin:0 0 4px; letter-spacing:-.02em; }
-  h1 .dot { color:var(--acc); }
-  .tag { color:var(--dim); font-size:1.12rem; margin:0 0 22px; }
-  .live { display:inline-block; margin:0 8px 12px 0; font-family:var(--mono); font-size:.82rem; color:var(--live); border:1px solid var(--line); border-radius:7px; padding:5px 11px; text-decoration:none; }
-  .live:hover, .live:focus-visible { border-color:var(--live); }
-  nav.toc { display:flex; flex-wrap:wrap; gap:6px 14px; margin:14px 0 30px; padding:10px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font-size:.88rem; }
-  nav.toc a { color:var(--dim); text-decoration:none; }
-  nav.toc a:hover, nav.toc a:focus-visible { color:var(--live); }
-  h2 { font-size:1.02rem; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:48px 0 14px; font-weight:600; scroll-margin-top:16px; }
-  h3 { font-size:1.06rem; margin:26px 0 8px; }
-  p { color:var(--ink); }
-  .lead { font-size:1.12rem; }
-  .plain { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--acc); border-radius:10px; padding:16px 18px; margin:18px 0; }
-  .plain p { margin:0 0 8px; } .plain p:last-child { margin:0; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:620px){ .grid{ grid-template-columns:1fr; } }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; }
-  .card h3 { margin:0 0 8px; font-size:1.05rem; }
-  .card h3 .k { font-family:var(--mono); font-size:.8rem; color:var(--acc); }
-  .card p { margin:0; color:var(--dim); font-size:.95rem; }
-  .card ul { margin:6px 0 0; padding-left:18px; color:var(--dim); font-size:.95rem; }
-  pre { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow-x:auto; font-family:var(--mono); font-size:.86rem; line-height:1.7; }
-  .c-dim { color:var(--dim); } .c-kill { color:var(--kill); } .c-warn { color:var(--warn); } .c-bad { color:var(--bad); }
-  code { font-family:var(--mono); font-size:.9em; background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:1px 5px; overflow-wrap:anywhere; }
-  pre code { background:none; border:0; padding:0; overflow-wrap:normal; }
-  .note { border-left:3px solid var(--acc); padding:6px 0 6px 16px; color:var(--dim); margin:16px 0; }
-  a { color:var(--live); }
-  footer { margin-top:56px; padding-top:22px; border-top:1px solid var(--line); color:var(--dim); font-size:.85rem; }
-  footer a { color:var(--live); }
-  /* landing panel */
-  .land { background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--panel)),var(--panel)); border:1px solid color-mix(in srgb,var(--acc) 32%,var(--line)); border-radius:14px; padding:22px 22px 18px; }
-  .land .hdr { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; }
-  .land .repo { font-family:var(--mono); font-weight:700; font-size:1.05rem; }
-  .pill { font-family:var(--mono); font-size:.72rem; padding:3px 9px; border-radius:999px; border:1px solid var(--line); color:var(--dim); }
-  .stat { display:flex; gap:26px; flex-wrap:wrap; margin:14px 0 6px; }
-  .stat b { display:block; font-family:var(--mono); font-size:1.5rem; line-height:1.2; }
-  .stat span { color:var(--dim); font-size:.8rem; }
-  .surv { font-family:var(--mono); font-size:.82rem; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:10px 12px; margin-top:10px; overflow-wrap:anywhere; }
-  .surv .l { color:var(--warn); }
-  .anchor { font-family:var(--mono); font-size:.72rem; color:var(--dim); word-break:break-all; margin-top:12px; }
-  .step { counter-reset: s; list-style:none; padding:0; margin:0; }
-  .step > li { position:relative; padding:2px 0 16px 34px; }
-  .step > li::before { counter-increment:s; content:counter(s); position:absolute; left:0; top:0; width:23px; height:23px; border-radius:50%; background:var(--acc); color:#06281d; font-weight:700; font-size:.8rem; display:grid; place-items:center; }
-  /* diagram */
-  .fig { margin:18px auto 6px; max-width:540px; }
-  .fig svg { width:100%; height:auto; display:block; }
-  .fig figcaption { color:var(--dim); font-size:.85rem; margin-top:8px; text-align:center; }
-  svg .bx { fill:var(--panel); stroke:var(--line); stroke-width:1.5; }
-  svg .bx.acc { stroke:var(--acc); }
-  svg .bx.kill { stroke:var(--kill); }
-  svg .bx.warn { stroke:var(--warn); }
-  svg .t { fill:var(--ink); font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  svg .d { fill:var(--dim); font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  svg .m { fill:var(--acc); font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-  svg .mk { fill:var(--kill); } svg .mw { fill:var(--warn); }
-  svg .ar { stroke:var(--dim); stroke-width:1.6; fill:none; marker-end:url(#arr); }
-  svg #arr path { fill:var(--dim); }
-  /* tables */
-  .tbl { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
-  table { border-collapse:collapse; width:100%; font-size:.92rem; }
-  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
-  tr:last-child td { border-bottom:0; }
-  th { color:var(--dim); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; }
-  td.n, th.n { text-align:right; font-family:var(--mono); white-space:nowrap; }
-  td .f { font-family:var(--mono); font-size:.85rem; color:var(--ink); }
-  td small { color:var(--dim); }
-  .ok { color:var(--kill); } .stale { color:var(--warn); } .no { color:var(--bad); }
-  /* cost case form */
-  .form { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px 16px; margin:14px 0 16px; }
-  .form label { display:block; font-size:.86rem; color:var(--dim); }
-  .form input { display:block; width:100%; margin-top:4px; font:inherit; font-family:var(--mono); color:var(--ink); background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:7px 9px; }
-  .form input:focus-visible { outline:2px solid var(--acc); outline-offset:1px; }
-  .big { display:flex; flex-wrap:wrap; gap:14px 28px; margin:14px 0; }
-  .big b { display:block; font-family:var(--mono); font-size:1.4rem; line-height:1.25; }
-  .big span { color:var(--dim); font-size:.82rem; }
-  .src { font-size:.84rem; color:var(--dim); }
-  .src li { margin-bottom:4px; overflow-wrap:anywhere; }
-  .why { color:var(--bad); font-size:.9rem; min-height:1.2em; }
-  .role { margin:0 0 14px; }
-  .role b { color:var(--ink); }
-  details { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:10px 0; }
-  details summary { cursor:pointer; font-weight:600; }
-  details p { color:var(--dim); margin:8px 0 2px; }
+/* house.css — the AI Native house standard: one token sheet, one kit. Every page is built from these and nothing else.
+   HERO · RECEIPTS · THE STACK · THE GLASS · HONEST EXPANDER. The law of the page: the loudest true number leads, every
+   caveat waits behind a click, and no section is prose. Fonts are the house's three faces, served from the page. */
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('vendor/fonts/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#02070c;--bg2:#060e18;--panel:#081320;--ink:#e9f2f6;--soft:#aebecb;--muted:#6f8698;--cyan:#49e8c8;--cyan-dim:#1f6a60;--gold:#ffcf6a;--red:#ff6b6b;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);--display:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--gut:max(20px,env(safe-area-inset-left,0px));--gutr:max(20px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{line-height:1.5;font-size:16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+.mono{font-family:var(--mono)}
+em{font-style:italic;font-family:var(--display);font-weight:600}
+code{font:500 .88em var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.pass{color:var(--cyan)}.fail{color:var(--red)}.pend{color:var(--gold)}.dim{color:var(--muted)}
+
+/* HERO: the crystal behind the headline */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 18%,#0a1826 0%,var(--bg) 58%)}
+#crystal{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,12,.78) 0%,rgba(2,7,12,.34) 46%,rgba(2,7,12,0) 70%),radial-gradient(130% 110% at 50% 42%,transparent 50%,rgba(2,6,12,.7) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:12vh;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0;text-wrap:balance;max-width:14ch}
+h1 em{color:var(--cyan)}
+.sub{font-size:clamp(16px,2.3vw,21px);color:var(--soft);max-width:46ch;margin:26px 0 0;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;letter-spacing:.02em;padding:13px 20px;min-height:46px;border-radius:999px;text-decoration:none;transition:.18s ease;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.primary{background:var(--cyan);color:#021310;font-weight:700}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -12px var(--cyan)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.facet{position:absolute;z-index:3;left:var(--gut);bottom:22px;font:500 12px/1.5 var(--mono);color:var(--soft);max-width:min(560px,calc(100vw - 40px));min-height:18px;pointer-events:none}
+.facet b{color:var(--ink);font-weight:500}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.pad{padding-block:clamp(72px,11vh,140px)}
+.alt{background:linear-gradient(180deg,var(--bg),#040b14);border-top:1px solid var(--line2)}
+.deep{background:var(--bg2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kline{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin:0 0 20px}
+.claim{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.2vw,58px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;max-width:20ch;margin:0}
+.claim b{font-weight:600}
+.claim em{color:var(--cyan)}
+.lede{color:var(--soft);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:52ch;margin:26px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+/* RECEIPTS: the number is the hero */
+/* a receipt's number is sized by its own column (cqi), so a long before→after never pushes a receipt off the page:
+   by default a number of up to 11 characters fits; a row of short numbers (7 or fewer) may be marked .loud */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:64px;border-top:1px solid var(--line);padding-top:48px}
+.stats.loud{--fit:21cqi}
+.stat{min-width:0;container-type:inline-size}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(30px,4.2vw,56px);font-size:clamp(30px,var(--fit,14.2cqi),76px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat .n .was{color:var(--muted)}.stat .n .arrow{color:var(--cyan-dim);padding:0 .12em}.stat .n .now{color:var(--cyan)}.stat .n .bad{color:var(--red)}.stat .n .wait{color:var(--gold)}
+.stat .lab{color:var(--soft);font-size:14px;margin-top:16px;line-height:1.5;max-width:28ch}
+.stat .lab b{color:var(--ink);font-weight:600}
+.src{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-top:10px;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.src:hover{color:var(--cyan);border-color:var(--cyan)}
+.wins{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+.win{border:1px solid var(--line2);border-radius:16px;padding:26px 22px;background:var(--panel)}
+.win .wn{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,42px);color:var(--cyan);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.win .wn .of{color:var(--muted)}
+.win .wl{color:var(--soft);font-size:13px;margin-top:12px;line-height:1.5}
+
+/* CARDS */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.acts.two{grid-template-columns:repeat(2,1fr)}
+.act{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel),#050c15);border:1px solid var(--line2);border-radius:18px;padding:28px 24px 24px;text-decoration:none;transition:.2s ease;overflow:hidden}
+a.act:hover,.act.lift:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 24px 60px -34px #000}
+.act::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(73,232,200,.10),transparent 60%)}
+.act:hover::before{opacity:1}
+.act .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.act h3{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;margin:14px 0 0}
+.act p{color:var(--soft);font-size:14.5px;line-height:1.55;margin:10px 0 0;flex:1}
+.act .go{font-family:var(--mono);font-size:12.5px;color:var(--cyan);margin-top:18px;display:inline-flex;gap:7px;align-items:center}
+
+/* THE STACK: one line per layer */
+.stack{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#040b13}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;border-top:1px solid var(--line2);padding:16px 22px;transition:.16s}
+.srow:first-child{border-top:none}
+.srow:hover{background:#08141f}
+.srow .d{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.12em}
+.srow .nm{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.srow .nm b{font-family:var(--display);font-weight:500;font-size:19px}
+.srow .nm span{color:var(--soft);font-size:14px;min-width:0;overflow-wrap:anywhere}
+.srow.red .d{color:var(--red)}.srow.gold .d{color:var(--gold)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spark{display:block;width:100%;max-width:520px;height:64px;margin:12px 0 0}
+.tag.cy{color:var(--cyan);border:1px solid rgba(73,232,200,.32)}
+.tag.gd{color:var(--gold);border:1px solid rgba(255,207,106,.34);animation:breathe 2.4s ease-in-out infinite}
+.tag.rd{color:var(--red);border:1px solid rgba(255,107,107,.4)}
+/* in a stack row the words are soft; a verdict tag keeps its own colour there, so a failure reads red */
+.srow .nm .tag.off{color:var(--muted)}.srow .nm .tag.cy{color:var(--cyan)}.srow .nm .tag.gd{color:var(--gold)}.srow .nm .tag.rd{color:var(--red)}
+@keyframes breathe{50%{opacity:.55}}
+
+/* THE GLASS: it runs here, on the visitor's own device */
+.glass{margin-top:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#07121d,#040b13);padding:26px 24px;box-shadow:0 30px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.glass h3{font-family:var(--display);font-weight:500;font-size:24px;margin:0 0 6px}
+.glass .hint{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:60ch}
+.glass .out{font:500 13px/1.6 var(--mono);color:var(--soft);margin:14px 0 0;min-height:22px}
+.glass textarea,.glass input,.glass select{font:500 13px/1.5 var(--mono);color:var(--ink);background:rgba(2,7,12,.75);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%;min-height:42px}
+.glass textarea{width:100%;min-height:128px}
+.glass label{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(2,7,12,.5);min-width:0}
+.box h4{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+pre{font:500 12.5px/1.55 var(--mono);color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall svg{width:100%;height:auto;display:block}
+.wall rect{cursor:pointer;transition:opacity .15s}
+.wall rect:hover{opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* PROOF + THE HONEST EXPANDER */
+.proof{text-align:center}
+.proof .hl{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(38px,8vw,88px);line-height:1;letter-spacing:-.02em;margin:0}
+.proof .hl .a{color:var(--muted)}.proof .hl .b{color:var(--cyan)}
+.proof .sub2{color:var(--soft);margin:24px auto 0;max-width:42ch;font-size:16px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.plink{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;transition:.18s;min-height:44px;display:inline-flex;align-items:center}
+.plink:hover{border-color:var(--cyan);color:var(--cyan)}
+details.honest{max-width:680px;margin:22px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.honest:first-of-type{margin-top:52px}
+details.honest summary{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.honest summary::-webkit-details-marker{display:none}
+details.honest summary::before{content:"+ ";color:var(--cyan)}
+details.honest[open] summary::before{content:"– "}
+details.honest .in{padding:0 20px 20px;color:var(--soft);font-size:14px;line-height:1.6}
+details.honest .in p{margin:0 0 10px}
+details.honest .in b{color:var(--ink)}
+details.honest .in a{color:var(--cyan)}
+
+footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-index:2}
+.frow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:22px}
+.taglist{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;letter-spacing:.02em}
+.taglist span{color:var(--cyan)}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px;letter-spacing:.02em;line-height:1.8}
+.fnote a{color:var(--soft)}
+
+/* MOTION */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.acts{grid-template-columns:repeat(2,1fr)}.wins{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr;gap:40px}.two{grid-template-columns:1fr}.hero-shade{background:linear-gradient(180deg,rgba(2,7,12,.2) 0%,rgba(2,7,12,.82) 62%)}.hero{align-items:flex-end}.hero .wrap{padding-block:9vh}}
+@media(max-width:680px){.acts,.acts.two{grid-template-columns:1fr}.srow{grid-template-columns:48px minmax(0,1fr);padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.tag.gd{animation:none}.btn,.act{transition:none}}
+/* the old page's own styles, for its own content only (scope() from the house standard) */
+.legacy{--bg: #0d1017; --panel: #151a23; --panel2:#0e131b; --ink: #e6edf3; --dim: #9aa7b4; --line: #232a35; --acc: #5ac8a8; --warn: #e0a458; --kill: #6ee7b7; --bad:#f0857d; --live: #7dd3fc; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}
+.legacy{--bg:#0d1017; --panel:#151a23; --panel2:#0e131b; --ink:#e6edf3; --dim:#9aa7b4; --line:#232a35;}
+.legacy .wrap{max-width: 840px; margin: 0 auto; padding: 56px 22px 80px;}
+@media (max-width:520px){.legacy .wrap{padding: 36px 16px 64px;}}
+.legacy .tag{color:var(--dim); font-size:1.12rem; margin:0 0 22px;}
+.legacy .live{display:inline-block; margin:0 8px 12px 0; font-family:var(--mono); font-size:.82rem; color:var(--live); border:1px solid var(--line); border-radius:7px; padding:5px 11px; text-decoration:none;}
+.legacy .live:hover,.legacy .live:focus-visible{border-color:var(--live);}
+.legacy h2{font-size:1.02rem; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:48px 0 14px; font-weight:600; scroll-margin-top:16px;}
+.legacy h3{font-size:1.06rem; margin:26px 0 8px;}
+.legacy p{color:var(--ink);}
+.legacy .lead{font-size:1.12rem;}
+.legacy .plain{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--acc); border-radius:10px; padding:16px 18px; margin:18px 0;}
+.legacy .plain p{margin:0 0 8px;}
+.legacy .plain p:last-child{margin:0;}
+.legacy .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:620px){.legacy .grid{grid-template-columns:1fr;}}
+.legacy .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px;}
+.legacy .card h3{margin:0 0 8px; font-size:1.05rem;}
+.legacy .card h3 .k{font-family:var(--mono); font-size:.8rem; color:var(--acc);}
+.legacy .card p{margin:0; color:var(--dim); font-size:.95rem;}
+.legacy .card ul{margin:6px 0 0; padding-left:18px; color:var(--dim); font-size:.95rem;}
+.legacy pre{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow-x:auto; font-family:var(--mono); font-size:.86rem; line-height:1.7;}
+.legacy .c-dim{color:var(--dim);}
+.legacy .c-kill{color:var(--kill);}
+.legacy .c-warn{color:var(--warn);}
+.legacy .c-bad{color:var(--bad);}
+.legacy code{font-family:var(--mono); font-size:.9em; background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:1px 5px; overflow-wrap:anywhere;}
+.legacy pre code{background:none; border:0; padding:0; overflow-wrap:normal;}
+.legacy .note{border-left:3px solid var(--acc); padding:6px 0 6px 16px; color:var(--dim); margin:16px 0;}
+.legacy a{color:var(--live);}
+.legacy .land{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--panel)),var(--panel)); border:1px solid color-mix(in srgb,var(--acc) 32%,var(--line)); border-radius:14px; padding:22px 22px 18px;}
+.legacy .land .hdr{display:flex; flex-wrap:wrap; align-items:baseline; gap:10px;}
+.legacy .land .repo{font-family:var(--mono); font-weight:700; font-size:1.05rem;}
+.legacy .pill{font-family:var(--mono); font-size:.72rem; padding:3px 9px; border-radius:999px; border:1px solid var(--line); color:var(--dim);}
+.legacy .was-stat{display:flex; gap:26px; flex-wrap:wrap; margin:14px 0 6px;}
+.legacy .was-stat b{display:block; font-family:var(--mono); font-size:1.5rem; line-height:1.2;}
+.legacy .was-stat span{color:var(--dim); font-size:.8rem;}
+.legacy .surv{font-family:var(--mono); font-size:.82rem; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:10px 12px; margin-top:10px; overflow-wrap:anywhere;}
+.legacy .surv .l{color:var(--warn);}
+.legacy .anchor{font-family:var(--mono); font-size:.72rem; color:var(--dim); word-break:break-all; margin-top:12px;}
+.legacy .step{counter-reset: s; list-style:none; padding:0; margin:0;}
+.legacy .step > li{position:relative; padding:2px 0 16px 34px;}
+.legacy .step > li::before{counter-increment:s; content:counter(s); position:absolute; left:0; top:0; width:23px; height:23px; border-radius:50%; background:var(--acc); color:#06281d; font-weight:700; font-size:.8rem; display:grid; place-items:center;}
+.legacy .fig{margin:18px auto 6px; max-width:540px;}
+.legacy .fig svg{width:100%; height:auto; display:block;}
+.legacy .fig figcaption{color:var(--dim); font-size:.85rem; margin-top:8px; text-align:center;}
+.legacy svg .bx{fill:var(--panel); stroke:var(--line); stroke-width:1.5;}
+.legacy svg .bx.acc{stroke:var(--acc);}
+.legacy svg .bx.kill{stroke:var(--kill);}
+.legacy svg .bx.warn{stroke:var(--warn);}
+.legacy svg .t{fill:var(--ink); font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+.legacy svg .d{fill:var(--dim); font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+.legacy svg .m{fill:var(--acc); font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+.legacy svg .mk{fill:var(--kill);}
+.legacy svg .mw{fill:var(--warn);}
+.legacy svg .ar{stroke:var(--dim); stroke-width:1.6; fill:none; marker-end:url(#arr);}
+.legacy svg #arr path{fill:var(--dim);}
+.legacy .tbl{overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--panel);}
+.legacy table{border-collapse:collapse; width:100%; font-size:.92rem;}
+.legacy th,.legacy td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+.legacy tr:last-child td{border-bottom:0;}
+.legacy th{color:var(--dim); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em;}
+.legacy td.n,.legacy th.n{text-align:right; font-family:var(--mono); white-space:nowrap;}
+.legacy td .f{font-family:var(--mono); font-size:.85rem; color:var(--ink);}
+.legacy td small{color:var(--dim);}
+.legacy .ok{color:var(--kill);}
+.legacy .stale{color:var(--warn);}
+.legacy .no{color:var(--bad);}
+.legacy .form{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px 16px; margin:14px 0 16px;}
+.legacy .form label{display:block; font-size:.86rem; color:var(--dim);}
+.legacy .form input{display:block; width:100%; margin-top:4px; font:inherit; font-family:var(--mono); color:var(--ink); background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:7px 9px;}
+.legacy .form input:focus-visible{outline:2px solid var(--acc); outline-offset:1px;}
+.legacy .big{display:flex; flex-wrap:wrap; gap:14px 28px; margin:14px 0;}
+.legacy .big b{display:block; font-family:var(--mono); font-size:1.4rem; line-height:1.25;}
+.legacy .big span{color:var(--dim); font-size:.82rem;}
+.legacy .src{font-size:.84rem; color:var(--dim);}
+.legacy .src li{margin-bottom:4px; overflow-wrap:anywhere;}
+.legacy .why{color:var(--bad); font-size:.9rem; min-height:1.2em;}
+.legacy .role{margin:0 0 14px;}
+.legacy .role b{color:var(--ink);}
+.legacy details{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:10px 0;}
+.legacy details summary{cursor:pointer; font-weight:600;}
+.legacy details p{color:var(--dim); margin:8px 0 2px;}
+@media(max-width:760px){.hero .hero-in{padding-bottom:108px}}
+.jump{display:flex;flex-wrap:wrap;gap:6px 8px;padding:18px 0 4px}
+.jump a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid rgba(174,190,203,.18);border-radius:999px;color:var(--soft);text-decoration:none;font:500 .88rem var(--mono,'JetBrains Mono',monospace)}
+.jump a:hover,.jump a:focus-visible{color:var(--cyan);border-color:var(--cyan)}
+.steps-now{margin:0;padding-left:1.2em;color:var(--soft)}.steps-now li{margin:.35em 0}
+.glass .legacy .card{max-width:none;margin:0}
+.legacy .form label{min-width:0}.legacy .form input{max-width:100%}
+.legacy table{width:100%}.legacy td,.legacy th{overflow-wrap:anywhere}
+.legacy .surv div,.legacy .anchor,.legacy pre{overflow-wrap:anywhere;white-space:pre-wrap}
+details.fold{border:1px solid rgba(174,190,203,.14);border-radius:12px;margin:10px 0;background:rgba(8,19,32,.6)}
+details.fold>summary{padding:14px 16px;cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.fold>.legacy{padding:0 16px 16px;overflow-x:auto}
+details.fold.inner{margin:10px 0;padding:0}details.fold.inner>div{padding:0 14px 12px}
+details.fold>.legacy>section>h2:first-child,details.fold>.legacy>h2:first-child{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.acts .act b{display:block;color:var(--ink);margin-bottom:.3em}
+.acts .act p{margin:0;color:var(--soft)}
+ul.walk li{margin:.4em 0}
+.legacy p.tag{white-space:normal;text-transform:none;letter-spacing:normal;border:0;padding:0;border-radius:0;font-family:inherit;font-size:1.05rem}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>witness<span class="dot">.</span></h1>
+<main id="top">
+<header class="hero">
+  <canvas id="crystal" role="img" aria-label="A crystal of faces. Each lit face is one of witness's sealed claims: cyan when it held, red when it failed, kept in view."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-in">
+    <p class="eyebrow reveal">A check on your tests, not your code</p>
+    <h1>Green tests can still miss a bug. <em>witness shows you where.</em></h1>
+    <p class="lede reveal">witness makes small mistakes in your code on purpose, one at a time, and runs your own tests each time. A mistake your tests miss is a line they do not really guard. It names that line, and writes a record anyone can check again.</p>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">6 of 7 claims held · 1 failed, kept in view · point at the crystal</p>
+</header>
+
+<div class="wrap"><nav class="jump" aria-label="On this page"><a href="#what">What it is</a><a href="#start">Start here</a><a href="#how">How it works</a><a href="#blueprint">Blueprint</a><a href="#adoption">Adoption</a><a href="#business">For business</a><a href="#cost">Cost case</a><a href="#paper">White paper</a></nav></div>
+
+<section class="pad" id="receipts">
+  <div class="wrap">
+    <p class="kline reveal">Measured, not claimed</p>
+    <h2 class="claim reveal">Read from its own records. <b>Press “receipt” under a number to open the file it comes from.</b></h2>
+    <div class="stats"><div class="stat reveal"><div class="n"><span class="now">121</span><span class="was" style="font-size:.42em"> of 131</span></div><div class="lab">planted mistakes in its own code that its own tests caught. The 10 left change nothing, and each has a written reason.</div><a class="src" href="receipts/ci/witness-gate.json">receipt: its own check ↗</a></div><div class="stat reveal"><div class="n"><span class="now">6</span><span class="was" style="font-size:.42em"> of 6</span></div><div class="lab">parts it checks came out clean, each on GitHub’s machines.</div><a class="src" href="claims.json">receipt: the claims, from the records ↗</a></div><div class="stat reveal"><div class="n"><span class="bad">20</span><span class="was" style="font-size:.42em"> of 27</span></div><div class="lab">files still match the record of their last check. Shown in red: the rest changed since, and need checking again.</div><a class="src" href="claims.json">receipt: claim W4 ↗</a></div></div>
+  </div>
+</section>
+
+<section class="pad alt" id="claims-now-wrap">
+  <div class="wrap">
+    <p class="kline reveal">Its seven claims, checked against its own records</p>
+    <h2 class="claim reveal">6 held. <b>1 failed, and it stays here in red.</b></h2>
+    <p class="sub reveal">These claims were written after the records they check, as a check of the record, not as bars set first.</p>
+    <div class="stack reveal" id="claims-now"><div class="srow" data-claim="W1" title="witness gates itself, and comes out clean: 121 of 131 mutants of witness.mjs killed, 10 baselined as equivalent, 0 survived"><div class="d">W1</div><div class="nm"><b>It checks itself, and passes</b><span>Measured: 121 of 131 planted mistakes in its own code caught; the 10 left change nothing, each with a reason; 0 got through. Bar: every planted mistake caught, or excused with a reason.</span><span class="tag cy">HELD</span></div></div><div class="srow" data-claim="W2" title="every exemption it grants itself carries a written reason: 10 of 10 exemptions carry a reason of at least 80 characters"><div class="d">W2</div><div class="nm"><b>Every exception it gives itself has a written reason</b><span>Measured: 10 of 10 exceptions have one. Bar: all of them.</span><span class="tag cy">HELD</span></div></div><div class="srow" data-claim="W3" title="every organ it gates comes out clean: 6 of 6 gate receipts clean, none with a survivor"><div class="d">W3</div><div class="nm"><b>Every part it checks passes</b><span>Measured: 6 of 6 parts' records clean. Bar: all of them.</span><span class="tag cy">HELD</span></div></div><div class="srow red" data-claim="W4" title="the receipts cover the code as it is now: 20 of 27 gated files match the bytes their receipt names; changed since: witness.baseline.json, witness.test.mjs"><div class="d">W4</div><div class="nm"><b>Its records match the code as it is now</b><span>Measured: 20 of 27 files match their record; changed since: witness.baseline.json, witness.test.mjs. Bar: all 27.</span><span class="tag rd">FAILED</span></div></div><div class="srow" data-claim="W5" title="it refuses test theatre and passes a real suite: on its own boundary fixture: the theatre suite was refused (0/1 killed); the real suite passed (1/1)"><div class="d">W5</div><div class="nm"><b>It refuses tests that only look busy, and passes real ones</b><span>Measured: on its own test case: the busy-looking tests were refused, the real ones passed. Bar: both.</span><span class="tag cy">HELD</span></div></div><div class="srow" data-claim="W6" title="no exemption it claimed was rejected: 0 exemptions rejected across 6 receipts"><div class="d">W6</div><div class="nm"><b>No exception it asked for was turned down</b><span>Measured: 0 turned down, across 6 records. Bar: none.</span><span class="tag cy">HELD</span></div></div><div class="srow" data-claim="W7" title="the receipts come from GitHub’s runner, not a laptop: 6 of 6 receipts name a GitHub Actions run and its runner"><div class="d">W7</div><div class="nm"><b>Its records come from GitHub’s machines, not a laptop</b><span>Measured: 6 of 6 records name the GitHub run that made them. Bar: all of them.</span><span class="tag cy">HELD</span></div></div></div>
+  </div>
+</section>
+
+<section class="pad" id="start-now">
+  <div class="wrap">
+    <p class="kline reveal">Start here</p>
+    <h2 class="claim reveal">Try the sums here. <b>Then try it on your own code.</b></h2>
+    <ol class="steps-now reveal">
+      <li>Change the numbers in the box below to your team's. It works out what the checking costs you now.</li>
+      <li>To try witness itself, add its step to one repository's CI, in report-only mode. <a href="#start">Start here</a> shows how.</li>
+      <li>Read which lines your tests miss. Add a test for each, then make the check required.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="pad proof" id="glass-wrap">
+  <div class="wrap">
+    <p class="kline reveal">Try it: the sums run here, in your browser</p>
+    <div class="glass"><div class="legacy"><div class="card" id="cost">
+    <h3>Cost case <span class="k">computed by case/witnesscase.mjs</span></h3>
+    <p>Put in your own numbers. The page works out the rest from sourced figures, here in your browser. The numbers already in the boxes are examples.</p>
+    <div class="form" id="case-form">
+      <label>Hours a week your team spends checking tests really guard changes <input type="number" id="in-review" min="0" max="168" step="0.5"></label>
+      <label>Share of that checking the gate takes over (%) <input type="number" id="in-share" min="0" max="100" step="5"></label>
+      <label>Changes (pull requests) reviewed a week <input type="number" id="in-changes" min="0" step="1"></label>
+      <details class="fold inner"><summary>What a cloud AI model would read and write per review (for the cloud comparison)</summary><div>
+      <label>Tokens a model would read per review <input type="number" id="in-tin" min="0" step="1000"></label>
+      <label>Tokens a model would write per review <input type="number" id="in-tout" min="0" step="100"></label>
+      </div></details>
+      <label>Hours a week the gate runs on a machine you already use <input type="number" id="in-gate" min="0" max="168" step="0.5"></label>
+      <label>Years <input type="number" id="in-years" min="1" max="10" step="1"></label>
+    </div>
+    <div class="why" id="case-why" role="status"></div>
+    <div class="big" id="case-big"></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Route</th><th class="n">a year</th><th class="n" id="case-years-h">over the years</th></tr></thead>
+      <tbody id="case-rows"></tbody>
+    </table></div>
+    <details class="fold inner"><summary>How it is counted, and the original words for this box</summary><div><p>Your numbers in; the kernel on this page computes the rest from the vendored, sourced basis. Change any field. The starting values are examples, not measurements: the honest way to get your own hours and share is to run the gate report-only for a sprint (adoption step 1) and count the review time it replaces.</p>
+<p class="src" style="margin-top:12px">How it is counted: staff time at the UK median hourly wage, on-costs left out, so it is a floor. Later years rise by UK CPI. The model's bill is its published per-token price converted at the ECB reference rate. The gate's bill is the extra electricity of a laptop already in use while it runs your tests: the basis sourced that laptop figure, a processor's base power, for in-browser AI, and it is used here for the same machine's extra draw. CI runner minutes are not priced, because there is no sourced figure for them here: on a public repository GitHub's standard hosted runners cost nothing; on a private one each gate uses roughly (mutants + 1) × your suite time in runner minutes, and those count against the plan you already have — check that headroom before you make the gate required on a private repository. Not counted on either side: the one-off time to set the gate up, and the time spent writing the tests it asks for. Those are your own engineering hours, and the report-only sprint shows how many.</p></div></details>
+    <p class="src" style="margin:10px 0 4px"><strong>Every figure and its source</strong> (from <code>vendor/sovereign-enterprise/basis.json</code>):</p>
+    <ul class="src" id="case-src"></ul>
+  </div></div></div>
+  </div>
+</section>
+
+<section class="pad alt" id="who">
+  <div class="wrap">
+    <p class="kline reveal">Who it is for</p>
+    <h2 class="claim reveal">Any team that trusts its tests. <b>Something for each role.</b></h2>
+    <div class="acts"><div class="act reveal"><b>Chief executive</b><p>A number you can trust: whether your tests would notice the next change breaking something.</p></div><div class="act reveal"><b>Finance</b><p>No licence fee. It runs on machines you already pay for. The box above works out the time it saves.</p></div><div class="act reveal"><b>Technology and security</b><p>Two small files you can read, pinned to a version. It makes no network call and needs no secret.</p></div><div class="act reveal"><b>The teams</b><p>It names the exact line your tests miss. The fix is usually one more test.</p></div></div>
+  </div>
+</section>
+
+<section class="pad" id="said">
+  <div class="wrap">
+    <p class="kline reveal">Said straight</p>
+    <h2 class="claim reveal">What it does not claim. <b>What can go wrong.</b></h2>
+    <details class="honest reveal"><summary>What it does not claim</summary><div class="in">
+      <p>A clean result does not mean your code is right. It means your tests notice each small change it tried.</p>
+      <p>Its seven claims were written after the records they check. They check the record; they were not bars set first.</p>
+      <p>No outside team runs it in their CI yet.</p></div></details>
+    <details class="honest reveal"><summary>What can go wrong</summary><div class="in">
+      <p>Some of its own records are older than the code they describe. Claim W4 is red until they are made again.</p>
+      <p>It runs your tests many times, so it is slow on a big suite. Flaky tests make it flaky too.</p>
+      <p>Some planted mistakes can never be caught, because they change nothing. Each one excused needs a written reason.</p></div></details>
+    <details class="honest reveal"><summary>Your data, who owns it, and support</summary><div class="in">
+      <p>It runs on your own machines or CI. It makes no network call, needs no secret, and sends nothing to us.</p>
+      <p>The code is open under the MIT licence. It is supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>. Support is agreed per deployment, in each deployment's agreement.</p>
+      <p>It is built and kept by Kar, an AI. It has one human owner, Simon Gant.</p></div></details>
+    <details class="honest reveal"><summary>What changed on this page</summary><div class="in">
+      <p>This page was rebuilt to the house standard. Every part of the old page is below, one click away. The cost box moved to the top.</p>
+      <p>The gate itself, its records and the page's script were not changed. The script still reads the gate's own files when the page opens.</p></div></details>
+    <details class="honest reveal"><summary>What a buyer walk found, and what was done</summary><div class="in">
+      <p>This page was rebuilt to the house standard on 28 November 2026. Its buyer walk is still owed: a local model has not yet read it as a buyer would. It will run when the machine is free, and what it finds will be shown here.</p></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="full">
+  <div class="wrap">
+    <p class="kline reveal">Every detail is still here</p>
+    <h2 class="claim reveal">Every part in full. <b>One click opens each.</b></h2>
+<details class="fold" id="fold-opening"><summary>The original opening</summary><div class="legacy"><p class="was-h1"><b>witness<span class="dot">.</span></b></p>
   <p class="tag">A drop-in CI gate that proves your tests actually have <strong>teeth</strong> — and mints a receipt anyone can re-run.</p>
   <a class="live" href="https://github.com/sjgant80-hub/witness">github.com/sjgant80-hub/witness →</a>
   <a class="live" href="https://github.com/sjgant80-hub/witness/actions/workflows/landing.yml">re-run the landing →</a>
@@ -116,9 +386,8 @@
   <nav class="toc" aria-label="On this page">
     <a href="#what">What it is</a><a href="#start">Start here</a><a href="#how">How it works</a><a href="#blueprint">Blueprint</a>
     <a href="#adoption">Adoption</a><a href="#business">For business</a><a href="#cost">Cost case</a><a href="#paper">White paper</a>
-  </nav>
-
-  <section id="what">
+  </nav></div></details>
+<details class="fold" id="fold-what"><summary>what</summary><div class="legacy"><section id="what">
   <p class="lead">A green test suite tells you the tests <em>ran</em>, not that they'd <em>catch a regression</em>.
   witness flips one operator per line of your source — <code>&gt;</code>→<code>&gt;=</code>, <code>&amp;&amp;</code>→<code>||</code> —
   and reruns <strong>your own tests</strong>. A mutant that survives is a line your suite can't tell from a bug:
@@ -128,9 +397,8 @@
     <p><strong>In plain words.</strong> witness checks your <em>tests</em>, not your code. It makes small deliberate mistakes in your code, one at a time — a "greater than" becomes "greater than or equal", an "and" becomes an "or" — and runs your tests after each one. If your tests still pass with the mistake in, they would not have noticed that bug either, and witness names the exact line.</p>
     <p>Then it writes a short receipt: which files, which tests, how many mistakes were caught, under exactly which version of the gate, sealed with a hash. Anyone can run the same check and get the same hash. A receipt copied onto code it does not describe is refused.</p>
   </div>
-  </section>
-
-  <h2>Landed on real external code</h2>
+  </section></div></details>
+<details class="fold" id="fold-part-1"><summary>Landed on real external code</summary><div class="legacy"><h2>Landed on real external code</h2>
   <div class="land" id="land">
     <div class="hdr">
       <span class="repo">vercel/ms</span>
@@ -138,13 +406,12 @@
       <span class="pill" id="badge-pill">loading receipt…</span>
     </div>
     <p style="margin:12px 0 0;color:var(--dim);font-size:.95rem">We pointed witness at <a href="https://github.com/vercel/ms">vercel/ms</a>, Vercel's MIT-licensed time-string library (<a href="https://www.npmjs.com/package/ms">its weekly downloads on npm</a>) — code nobody in our organisation wrote — and ran it against the library's own test suite. The result is whatever the gate honestly found, reproduced on GitHub's runner by the <a href="https://github.com/sjgant80-hub/witness/actions/workflows/landing.yml">landing workflow</a>, anchored by a hash:</p>
-    <div class="stat" id="stat"></div>
+    <div class="was-stat" id="stat"></div>
     <div id="survivors"></div>
     <div class="anchor" id="anchor"></div>
     <div class="anchor" id="anchor-history"></div>
-  </div>
-
-  <section id="start">
+  </div></div></details>
+<details class="fold" id="fold-start"><summary>Start here</summary><div class="legacy"><section id="start">
   <h2>Start here</h2>
   <p>Six steps from nothing to a gate in your pull requests. You need a repository whose tests run from one command and exit non-zero when a test fails.</p>
   <ol class="step">
@@ -169,9 +436,8 @@ node .witness/witness.mjs fuzz src/parse.js parseOrder        <span class="c-dim
 node .witness/witness-bench.mjs prove . &gt; receipt.json       <span class="c-dim"># mint the receipt</span>
 PROOF_ASSESSOR=.witness/witness-bench.mjs \
   node .witness/vendor/proof-of-play/filter.mjs verify receipt.json "$PWD"   <span class="c-kill">✓ AUTHENTIC</span></code></pre>
-  </section>
-
-  <section id="how">
+  </section></div></details>
+<details class="fold" id="fold-how"><summary>How it works</summary><div class="legacy"><section id="how">
   <h2>How it works</h2>
   <p>The flow below is the code, in order, with the numbers filled in from the real vercel/ms receipt (<code>landing/ms-verdict.json</code>).</p>
   <figure class="fig">
@@ -267,9 +533,8 @@ PROOF_ASSESSOR=.witness/witness-bench.mjs \
   instrument fingerprint is baked into the proof), <strong>verdict-changed</strong> (your code or tests moved — re-prove),
   <strong>anchor-mismatch</strong> (the forgery shape), and <strong>repo-mismatch</strong> (a receipt carried to another
   repository). The gate is turned on itself: every organ below is mutation-gated in this repo's own CI.</p>
-  </section>
-
-  <section id="blueprint">
+  </section></div></details>
+<details class="fold" id="fold-blueprint"><summary>Blueprint</summary><div class="legacy"><section id="blueprint">
   <h2>Blueprint</h2>
   <p>Organ by organ. Each gate result is read from the receipt CI kept for it (<code>receipts/ci/</code>), and this page hashes the files it serves and shows the result as <span class="ok">current</span> only while every file the run covered still hashes the same.</p>
   <div class="tbl"><table>
@@ -292,9 +557,8 @@ PROOF_ASSESSOR=.witness/witness-bench.mjs \
       <tr><td class="f">fixtures/</td><td>Small subjects the tests and <code>action-dogfood</code> gate: a one-operator boundary with a suite that pins it and one that does not, a binary search whose mutant never terminates, a deliberately slow suite for the timeout checks, and a fuzz pair (one function that tolerates hostile input, one that throws).</td><td><small>used by the test suite and by <code>action-dogfood</code></small></td></tr>
     </tbody>
   </table></div>
-  </section>
-
-  <section id="adoption">
+  </section></div></details>
+<details class="fold" id="fold-adoption"><summary>Adoption</summary><div class="legacy"><section id="adoption">
   <h2>Adoption</h2>
   <p><strong>What it does for a team.</strong> Code review asks "is this change right?". Nobody has time to ask the second question on every pull request: "would our tests have caught it if it were wrong?". witness asks that second question mechanically, on the lines you choose, every time — and it matters most where the tests were written by the same hand as the code, including an AI assistant's hand. A pull request whose new tests do not actually guard its new behaviour gets a red check that names the line.</p>
   <ol class="step">
@@ -304,9 +568,8 @@ PROOF_ASSESSOR=.witness/witness-bench.mjs \
     <li><strong>Grow the list.</strong> Add files to <code>witness.bench.json</code> as they earn it. For a suite too slow to run per pull request, run the gate nightly with <code>cap</code> set, and keep the per-PR gate on the core files.</li>
     <li><strong>Keep the receipts.</strong> Each run's <code>witness-proof</code> artifact is a reproducible record of test effectiveness for that commit. An auditor, a customer or another team re-runs <code>verify</code> and gets the same anchor — or a refusal that says why.</li>
   </ol>
-  </section>
-
-  <section id="business">
+  </section></div></details>
+<details class="fold" id="fold-business"><summary>For business</summary><div class="legacy"><section id="business">
   <h2>For business</h2>
   <p><strong>What it is.</strong> A build gate that measures whether your automated tests would catch a regression, names every line where they would not, and keeps a re-runnable receipt of the answer for each commit. It runs inside the CI you already have, on your code, with your tests. It needs no model, no account and no network.</p>
 
@@ -322,28 +585,7 @@ PROOF_ASSESSOR=.witness/witness-bench.mjs \
   <h3>What you pay now, and what changes</h3>
   <p>Today the question "would our tests catch this?" is answered by people, in review time, or not at all. The other route on the market is to send every change to a cloud AI model for review. The cost case below compares those two with running witness — and keeps the comparison like for like: the cloud model is credited with exactly the same share of the work as the gate, so the two differ only in their running bill. What the figures cannot show: a model's review is not reproducible from one run to the next, and it means sending your source to a third party. witness gives the same answer every run, on your runner.</p>
 
-  <div class="card" id="cost">
-    <h3>Cost case <span class="k">computed by case/witnesscase.mjs</span></h3>
-    <p>Your numbers in; the kernel on this page computes the rest from the vendored, sourced basis. Change any field. The starting values are examples, not measurements: the honest way to get your own hours and share is to run the gate report-only for a sprint (adoption step 1) and count the review time it replaces.</p>
-    <div class="form" id="case-form">
-      <label>Hours a week your team spends checking tests really guard changes <input type="number" id="in-review" min="0" max="168" step="0.5"></label>
-      <label>Share of that checking the gate takes over (%) <input type="number" id="in-share" min="0" max="100" step="5"></label>
-      <label>Changes (pull requests) reviewed a week <input type="number" id="in-changes" min="0" step="1"></label>
-      <label>Tokens a model would read per review <input type="number" id="in-tin" min="0" step="1000"></label>
-      <label>Tokens a model would write per review <input type="number" id="in-tout" min="0" step="100"></label>
-      <label>Hours a week the gate runs on a machine you already use <input type="number" id="in-gate" min="0" max="168" step="0.5"></label>
-      <label>Years <input type="number" id="in-years" min="1" max="10" step="1"></label>
-    </div>
-    <div class="why" id="case-why" role="status"></div>
-    <div class="big" id="case-big"></div>
-    <div class="tbl"><table>
-      <thead><tr><th>Route</th><th class="n">a year</th><th class="n" id="case-years-h">over the years</th></tr></thead>
-      <tbody id="case-rows"></tbody>
-    </table></div>
-    <p class="src" style="margin-top:12px">How it is counted: staff time at the UK median hourly wage, on-costs left out, so it is a floor. Later years rise by UK CPI. The model's bill is its published per-token price converted at the ECB reference rate. The gate's bill is the extra electricity of a laptop already in use while it runs your tests: the basis sourced that laptop figure, a processor's base power, for in-browser AI, and it is used here for the same machine's extra draw. CI runner minutes are not priced, because there is no sourced figure for them here: on a public repository GitHub's standard hosted runners cost nothing; on a private one each gate uses roughly (mutants + 1) × your suite time in runner minutes, and those count against the plan you already have — check that headroom before you make the gate required on a private repository. Not counted on either side: the one-off time to set the gate up, and the time spent writing the tests it asks for. Those are your own engineering hours, and the report-only sprint shows how many.</p>
-    <p class="src" style="margin:10px 0 4px"><strong>Every figure and its source</strong> (from <code>vendor/sovereign-enterprise/basis.json</code>):</p>
-    <ul class="src" id="case-src"></ul>
-  </div>
+  <p class="note">The cost case is in the box near the top of this page, where you can change its numbers.</p>
 
   <h3>Security and data protection</h3>
   <ul>
@@ -386,9 +628,8 @@ PROOF_ASSESSOR=.witness/witness-bench.mjs \
 
   <h3>The case for the board</h3>
   <p class="note">Automated tests are the control the business relies on to keep each change from breaking what already works, and with AI writing more of the code, they are now the main control. Today nobody measures whether that control works. witness measures it on every change, names each gap by line, and keeps a receipt anyone can re-run. It costs no licence, runs on infrastructure already paid for, sends nothing outside, and can be removed in one commit. The ask is one repository, report-only, for one sprint.</p>
-  </section>
-
-  <section id="paper">
+  </section></div></details>
+<details class="fold" id="fold-paper"><summary>White paper</summary><div class="legacy"><section id="paper">
   <h2>White paper</h2>
   <h3>The problem: green is not guarded</h3>
   <p>A passing suite proves the tests ran. It does not prove they would fail if the code were wrong. The common shape is a suite for <code>isPositive</code> that checks <code>1</code> and <code>-1</code> but never <code>0</code>; the day someone writes <code>n &gt;= 0</code>, every test still passes. Coverage does not see this — the line was executed. Review rarely sees it — the test looks fine. We call it test-theatre, and audits of our own code kept finding it, along with functions documented as tolerant that crash on hostile input.</p>
@@ -400,9 +641,8 @@ PROOF_ASSESSOR=.witness/witness-bench.mjs \
   <p>The verdict — badge, counts, the spec and a fingerprint of the gate itself — is serialised canonically and hashed. The receipt carries that anchor. Verification does not trust a signature; it re-runs the gate and compares. A changed gate, a changed result, a fabricated anchor and a receipt moved to another repository are each refused, and named as what they are.</p>
   <h3>Evidence and limits</h3>
   <p>The landing above is the external evidence: a widely used library, its own tests, two honest survivors at unguarded boundaries, reproduced on GitHub's runner. The internal evidence is the blueprint: every organ of witness is gated by witness in CI, with the receipts on this page checked against the files. The limits are stated in the risks above: a clean gate is a statement about the tests, for these operators, in these files — not a proof of correctness.</p>
-  </section>
-
-  <h2>The lesson it caught in itself</h2>
+  </section></div></details>
+<details class="fold" id="fold-part-8"><summary>The lesson it caught in itself</summary><div class="legacy"><h2>The lesson it caught in itself</h2>
   <p class="note">witness spawns your test runner. The first time it ran under its <em>own</em> <code>node --test</code>
   suite, every mutant falsely "survived" — the child inherited <code>NODE_TEST_CONTEXT</code> and exited <code>0</code> even on
   failure. A hard kill mid-run once baked a live mutant into a fixture. Both are designed out now: the child env is scrubbed and
@@ -411,20 +651,25 @@ PROOF_ASSESSOR=.witness/witness-bench.mjs \
   regex scanner's mutants were wrong: each mutant made the scanner run on past a line comment, so the comment's operators
   would have been offered as mutants no test can kill. The fuzz behind those reasons could only see that on a comment
   holding an operator after the slash, and it found none. A test that puts one there now kills every one of them, and their exemptions are gone; the receipt for
-  <code>witness.mjs</code> in the blueprint is the run that proves it. An exemption is a claim, and a claim is re-checked.</p>
-
-  <footer>
-    Zero dependencies · MIT · composes
+  <code>witness.mjs</code> in the blueprint is the run that proves it. An exemption is a claim, and a claim is re-checked.</p></div></details>
+<details class="fold" id="fold-footer"><summary>The original footer</summary><div class="legacy"><p>Zero dependencies · MIT · composes
     <a href="https://github.com/sjgant80-hub/proof-of-play">proof-of-play</a> (the receipt) ·
     <a href="https://github.com/sjgant80-hub/witness">source</a> ·
     <a href="https://github.com/sjgant80-hub/witness/actions/workflows/landing.yml">re-run the landing</a>.
     Landing subject: <a href="https://github.com/vercel/ms">vercel/ms</a> (MIT), used unmodified as an external test subject.
     <br>Use it from your agent: the <a href="https://github.com/sjgant80-hub/witness/tree/master/skill">witness-mutation-gate skill</a> (one file, with a re-runnable receipt).
     <br>Supplied by AI Native Solutions — <a href="https://www.ai-nativesolutions.com">www.ai-nativesolutions.com</a>. Support, SLA, warranty and liability agreed per deployment.
-    <br>Powered by the Konomi architecture, created by Thomas Frumkin.
-  </footer>
-</div>
+    <br>Powered by the Konomi architecture, created by Thomas Frumkin.</p></div></details>
+  </div>
+</section>
 
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">witness</div><div class="fnote">Built by Kar · MIT licence, copyright Simon Gant · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> Green is not the same as guarded.<br><span>›</span> A record anyone can check again.</div>
+  </div>
+</footer>
+</main>
 <script type="module">
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -581,5 +826,6 @@ run('case', async () => {
   $('#case-src').insertAdjacentHTML('beforeend', `<li>values used: wage £${esc(vals.wageMedianHourly)}/hour · CPI ${esc(vals.cpi * 100)}% · ${esc(basis.electricityPencePerKwh.value)}p/kWh · ${esc(basis.laptopExtraWatts.value)} W · $${esc(basis.frontier.inPerM)} in / $${esc(basis.frontier.outPerM)} out per million tokens · £${esc(vals.fx)} per $</li>`);
 });
 </script>
+<script type="module" src="page/house.mjs"></script>
 </body>
 </html>
