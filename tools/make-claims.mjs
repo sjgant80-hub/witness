@@ -40,10 +40,14 @@ export function fixture(kind, root = ROOT) {
   const dir = mkdtempSync(join(tmpdir(), 'witness-claims-'));
   try {
     for (const f of ['boundary.mjs', `boundary.${kind}.test.mjs`]) copyFileSync(join(root, 'fixtures', f), join(dir, f));
-    const r = spawnSync(process.execPath, [join(root, 'witness.mjs'), 'mutate', 'boundary.mjs', '--test', 'node', '--test', `boundary.${kind}.test.mjs`], { cwd: dir, encoding: 'utf8', maxBuffer: 16 << 20 });
+    // ⚑ The bound is set, not left at witness's 20s default. Witness refuses to gate when its per-mutant bound is not at
+    // least twice the suite's own run, and reports 0 mutants. On a busy runner (CI run 46268325439, macOS, 29 Nov 2026,
+    // while the other test files ran beside it) this tiny suite crossed 10s: the gate refused, and the claim read the
+    // refusal as "the real suite failed (0/0)". A run that ran nothing is now pending (see evaluate), never a verdict.
+    const r = spawnSync(process.execPath, [join(root, 'witness.mjs'), 'mutate', 'boundary.mjs', '--timeout', '120000', '--test', 'node', '--test', `boundary.${kind}.test.mjs`], { cwd: dir, encoding: 'utf8', maxBuffer: 16 << 20 });
     const o = r.stdout || '';
     const j = JSON.parse(o.slice(o.indexOf('{'), o.lastIndexOf('}') + 1));
-    return { clean: j.clean === true, killed: j.killed, total: j.total };
+    return { clean: j.clean === true, killed: j.killed, total: j.total, refused: j.baselineFailed === true };
   } catch { return null; }
   finally { rmSync(dir, { recursive: true, force: true }); }
 }
@@ -75,7 +79,10 @@ export function evaluate(R) {
   out.push({ id: 'W4', name: NAMES.W4, pass: inputs.length > 0 && stale.length === 0,
     result: `${inputs.length - stale.length} of ${inputs.length} gated files match the bytes their receipt names${stale.length ? '; changed since: ' + [...new Set(stale.map((s) => s.path))].join(', ') : ''}` });
 
-  out.push(!R.theatre || !R.good ? { id: 'W5', name: NAMES.W5, pass: null, result: 'pending: the fixture run did not complete' } : {
+  // a fixture run counts only when witness gated something: a refused gate, or 0 mutants, ran no test of the suite, so
+  // it is neither the theatre suite "refused" nor the real suite "failed"
+  const ran = (x) => !!x && x.refused !== true && Number.isInteger(x.total) && x.total > 0;
+  out.push(!ran(R.theatre) || !ran(R.good) ? { id: 'W5', name: NAMES.W5, pass: null, result: 'pending: the fixture run did not complete' } : {
     id: 'W5', name: NAMES.W5, pass: R.theatre.clean === false && R.good.clean === true,
     result: `on its own boundary fixture: the theatre suite ${R.theatre.clean ? 'PASSED (it should not)' : 'was refused'} (${R.theatre.killed}/${R.theatre.total} killed); the real suite ${R.good.clean ? 'passed' : 'failed'} (${R.good.killed}/${R.good.total})` });
 

@@ -69,3 +69,16 @@ test('missing fixture evidence is pending, never a pass', () => {
   const R = base(); R.theatre = null;
   assert.equal(by(evaluate(R)).W5.pass, null);
 });
+
+// CI run 46268325439 (macOS, 29 Nov 2026): the real suite's gate was refused on a busy runner and the claim said
+// "the real suite failed (0/0)". A run that gated nothing is pending, for either suite, never a fail and never a pass.
+test('a fixture run that gated nothing is pending: a refused gate or 0 mutants is not a verdict', () => {
+  const none = { clean: false, killed: 0, total: 0 };
+  for (const [side, x] of [['good', none], ['good', { ...none, refused: true }], ['theatre', none], ['theatre', { clean: false, killed: 0, total: 1, refused: true }]]) {
+    const R = base(); R[side] = x;
+    const w = by(evaluate(R)).W5;
+    assert.equal(w.pass, null, `${side} ${JSON.stringify(x)}: ${w.result}`);
+    assert.equal(w.result, 'pending: the fixture run did not complete');
+  }
+  assert.equal(by(evaluate(base())).W5.pass, true, 'a run that gated something still gives a verdict');
+});
