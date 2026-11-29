@@ -1,0 +1,56 @@
+{
+ "model": "qwen2.5:7b",
+ "at": "2026-11-29",
+ "page": "index.html",
+ "snapshotSha256": "f8de094441828f875d5feb8b9f581e5e933e4f043558f02364ec526cbdb025e3",
+ "buyers": [
+  "the CFO of a 400-person firm",
+  "the CTO who also owns security",
+  "the COO who runs the teams that would use it",
+  "the owner-manager of a 12-person business with no technical staff"
+ ],
+ "parts": 7,
+ "readings": 28,
+ "points": [
+  {
+   "outcome": "fixed",
+   "point": "\"Small mistakes in your code on purpose\" did not say what kind (all four buyers).",
+   "why": "The opening now gives one: turning a > into a >=, one at a time, with your own tests run each time."
+  },
+  {
+   "outcome": "fixed",
+   "point": "\"6 of 6 parts\": parts of what? (three buyers)",
+   "why": "The receipt now says parts of its own code, and names them: the gate, its runner, the cost case and the rest, each run on GitHub's machines."
+  },
+  {
+   "outcome": "fixed",
+   "point": "\"The rest changed since, and need checking again\" was unclear.",
+   "why": "The red receipt now says the other files changed after their last check, so their records must be made again."
+  },
+  {
+   "outcome": "fixed",
+   "point": "\"Claim W4 is red until they are made again\": what is W4?",
+   "why": "The limits now say what W4 is: its records match the code as it is now."
+  },
+  {
+   "outcome": "not changed",
+   "point": "The cost case's sources (DESNZ energy prices, the Intel processor's power, the ECB exchange rate, the cloud model's price) are not explained.",
+   "why": "They are the old cost box's own sourced figures, each listed with a link to its source one click inside the box; changing them would change a record."
+  },
+  {
+   "outcome": "not changed",
+   "point": "\"Your numbers in; the kernel computes the rest\" is technical.",
+   "why": "It is the old box's own description, kept word for word one click away; the plain line in view says the same."
+  },
+  {
+   "outcome": "not changed",
+   "point": "The supplier's credentials and track record.",
+   "why": "The page says plainly that no outside team runs it in their CI yet; support is agreed per deployment."
+  },
+  {
+   "outcome": "not changed",
+   "point": "The Konomi credit line explains nothing.",
+   "why": "It is a fixed credit line, written as the estate's rules require."
+  }
+ ]
+}

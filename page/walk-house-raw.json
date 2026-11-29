@@ -1,0 +1,202 @@
+{
+ "file": "index.html (the page as a visitor sees it)",
+ "model": "qwen2.5:7b",
+ "parts": 7,
+ "chars": 37078,
+ "started": "2026-11-29T12:09:55.291Z",
+ "personas": [
+  {
+   "key": "CFO",
+   "who": "the CFO of a 400-person firm",
+   "cares": "what it costs, what it saves, what it replaces, and what could go wrong with the numbers"
+  },
+  {
+   "key": "CTO",
+   "who": "the CTO who also owns security",
+   "cares": "how it works, what runs where, what data leaves, what it depends on, and what is not proven"
+  },
+  {
+   "key": "COO",
+   "who": "the COO who runs the teams that would use it",
+   "cares": "how people would use it day to day, how to roll it out, and what happens when it fails"
+  },
+  {
+   "key": "OWNER",
+   "who": "the owner-manager of a 12-person business with no technical staff",
+   "cares": "whether you can understand it, try it in ten minutes, and whether it is for you"
+  }
+ ],
+ "readings": [
+  {
+   "who": "CFO",
+   "part": 1,
+   "seconds": 252,
+   "reply": "- \"witness makes small mistakes in your code on purpose, one at a time, and runs your own tests each time.\" This statement is unclear about how the mistakes are introduced and how they are tracked. It would be helpful to know the specific process or tool used to introduce and track these mistakes.\n\n- \"6 of 6 parts it checks came out clean, each on GitHub’s machines.\" This statement is missing the details of what exactly is checked and how the \"clean\" status is determined. It would be more convincing if it provided a brief explanation of the criteria used to determine if a part is clean.\n\n- \"20 of 27 files still match the record of their last check. Shown in red: the rest changed since, and need checking again.\" This statement is unclear about the frequency or method of these checks. It would be helpful to know how often these checks are performed and what the process is for identifying and addressing changes.\n\n- \"The model's bill is its published per-token price converted at the ECB reference rate.\" This statement is missing the specific per-token price and the current ECB reference rate. It would be more convincing if these values were provided or if a range of possible values was given."
+  },
+  {
+   "who": "CFO",
+   "part": 2,
+   "seconds": 197,
+   "reply": "- \"DESNZ Quarterly Energy Prices, Sept 2026\" - This source is not a well-known or easily verifiable reference. It's unclear where this data comes from and how reliable it is.\n- \"Intel Core i7-1255U Processor Base Power — the extra draw of in-browser AI on a laptop already in use\" - The exact value of 15 W for the extra draw seems arbitrary and lacks a citation or detailed explanation.\n- \"£0.75396 per $\" - This exchange rate is not the current or expected rate for GBP to USD. The source is not provided, and the rate seems outdated or incorrect.\n- \"Claim W4 is red until they are made again\" - This statement is vague and lacks specific details about what \"Claim W4\" refers to and why it might be \"red.\""
+  },
+  {
+   "who": "CFO",
+   "part": 3,
+   "seconds": 151,
+   "reply": "- \"honest run\" is not defined. What does it mean in this context?\n- \"pin the exact tag — the receipt fingerprints the gate, so a moving tag would move your anchor\" — what is the exact tag, and why does it matter?\n- \"it refuses a bound under 2 × it\" — what is \"it\" in this context, and what bound is being referred to?\n- \"the receipt carries the anchor\" — what is the anchor, and how does the receipt carry it?"
+  },
+  {
+   "who": "CFO",
+   "part": 4,
+   "seconds": 168,
+   "reply": "- \"verify-as-a-tool: request parsing, the allowlist, credit tokens, the answer shape (REST and MCP)\" - What are credit tokens and how do they fit into the verification process?\n\n- \"The checkout seam the server can use; inactive until its owner configures it.\" - What is the \"checkout seam\" and how does it differ from the \"kernels\" mentioned later?\n\n- \"The HTTP and job shims around the two kernels above (clone at a pinned commit, run the bench, refuse unknown repos outside a container).\" - What is the purpose of \"shims\" and how do they interact with the \"kernels\"?\n\n- \"witness as an agent skill: one self-contained file built from the v0.6 tag, plus a receipt command.\" - How does the \"receipt command\" work and what does it do in the context of the \"witness\" skill?"
+  },
+  {
+   "who": "CFO",
+   "part": 5,
+   "seconds": 194,
+   "reply": "- \"The cost case is in the box near the top of this page, where you can change its numbers.\" This is unclear as there is no box or numbers to change on the page I am reading. \n\n- \"The served witness.mjs on this page hashes to 54ee52fd685b67d4bcb19609b65a25fc24b040a1aaf08bc7017bad852b7d9fbb (SHA-256, LF line endings), so you can compare it with your clone.\" This hash is not visible on the page, making it difficult to verify.\n\n- \"The five adoption steps above: report-only on one repository, close the survivors, make it required, grow the file list, keep the receipts.\" There are no five adoption steps listed above for verification.\n\n- \"The cost case below compares those two with running witness — and keeps the comparison like for like: the cloud model is credited with exactly the same share of the work as the gate, so the two differ only in their running bill.\" There is no cost case visible on the page for comparison."
+  },
+  {
+   "who": "CFO",
+   "part": 6,
+   "seconds": 180,
+   "reply": "- \"witness only refuses a baseline that is red on its single honest run; it cannot see a flake that happened to pass.\" This statement is unclear about how flakes are handled in the context of mutant testing and gate refusal.\n\n- \"witness is deliberately small: two zero-dependency files you can read before you pin them, one flip per mutant so every survivor names one line, refusals instead of greens (an empty run, a red baseline, a too-tight bound, an exemption without a reason), and a receipt whose anchor anyone re-derives by re-running it.\" The exact meaning of \"refusals instead of greens\" is not clear.\n\n- \"The Action is a convenience around two commands, so any CI that can run Node works (this repository's own CI runs it on Node 20).\" It is unclear what the two commands are and how they are used in the Action.\n\n- \"The optional verify server refuses unknown repositories unless it is deployed in a disposable container, and says so rather than pretending.\" It is not clear what \"verify server\" refers to or how it is deployed and used."
+  },
+  {
+   "who": "CFO",
+   "part": 7,
+   "seconds": 155,
+   "reply": "- \"The common shape is a suite for isPositive that checks 1 and -1 but never 0 ; the day someone writes n >= 0 , every test still passes.\" This example is not clear on how it relates to the broader context of mutation testing and the specific issue of test-theatre.\n\n- \"Coverage does not see this — the line was executed.\" It is not clear how mutation testing addresses the issue that coverage does not detect.\n\n- \"It will not accept a per-mutant bound under 2 × the honest run, which would let timeouts score a perfect result.\" The rationale behind setting a 2× bound for timeouts is not explained.\n\n- \"A build gate has to be hardened against the exact bug classes it hunts.\" It is unclear what specific bug classes the build gate is designed to hunt for."
+  },
+  {
+   "who": "CTO",
+   "part": 1,
+   "seconds": 189,
+   "reply": "- \"witness makes small mistakes in your code on purpose, one at a time, and runs your own tests each time.\" This statement is unclear. How are these \"small mistakes\" defined? What kind of tests are run, and how do they simulate real-world issues?\n\n- \"6 of 6 parts' records clean.\" This is a bit vague. Could you provide more context on what \"parts\" refer to? Are these parts of the codebase, or specific modules, or something else?\n\n- \"20 of 27 files match their record; changed since: witness.baseline.json, witness.test.mjs.\" This statement is unclear. What exactly does \"changed since\" mean? How are these files changing, and why are they changing?\n\n- \"Your numbers in; the kernel on this page computes the rest from the vendored, sourced basis.\" This is a bit ambiguous. Could you clarify what \"vendored, sourced basis\" means? Are these numbers derived from external sources, and if so, which ones?"
+  },
+  {
+   "who": "CTO",
+   "part": 2,
+   "seconds": 178,
+   "reply": "- \"DESNZ Quarterly Energy Prices, Sept 2026\" - This source is not a well-known or widely recognized entity, making it hard to verify the credibility of the data.\n- \"Intel Core i7-1255U Processor Base Power\" - The term \"base power\" is not clearly defined, and without a specific value, it's hard to understand its relevance.\n- \"Claude Sonnet 5 (API)\" - This is a specific API, but without more context, it's unclear what specific functionality or data it provides.\n- \"AI Native Solutions\" - This is the supplier, but there's no information on their credentials, experience, or track record, which would be important for assessing the reliability of the product."
+  },
+  {
+   "who": "CTO",
+   "part": 3,
+   "seconds": 147,
+   "reply": "- \"honest run\" is not defined. What constitutes an \"honest run\" in this context?\n- \"pin the exact tag — the receipt fingerprints the gate, so a moving tag would move your anchor\" — what does \"moving tag\" mean in this context?\n- \"it refuses a bound under 2 × it\" — what is \"it\" referring to in this sentence?\n- \"the exact line, so it stops applying the moment that line changes\" — what does \"it\" refer to here?"
+  },
+  {
+   "who": "CTO",
+   "part": 4,
+   "seconds": 161,
+   "reply": "- \"AI assistant's hand\" is unclear. What specific actions or criteria does this refer to?\n- \"Add the step to your riskiest repository with continue-on-error: true on it.\" is unclear. What exactly does this mean in practice?\n- \"For a suite too slow to run per pull request, run the gate nightly with cap set, and keep the per-PR gate on the core files.\" is unclear. What does \"cap set\" mean in this context?\n- \"The cost case below is computed from sourced public figures and your own numbers, and lists every source.\" is unclear. Where can I find this cost case, and what specific sources are being referred to?"
+  },
+  {
+   "who": "CTO",
+   "part": 5,
+   "seconds": 120,
+   "reply": "- \"The cost case is in the box near the top of this page, where you can change its numbers.\" This is unclear as to whether the cost case is a fixed section or if it dynamically updates based on user input."
+  },
+  {
+   "who": "CTO",
+   "part": 6,
+   "seconds": 227,
+   "reply": "- \"The cost basis under vendor/sovereign-enterprise/ is data for the cost case on this page; the gate never reads it.\" This statement is unclear about whether the data is used or not. Is it relevant to the gate's operation or just for reference?\n\n- \"witness only refuses a baseline that is red on its single honest run; it cannot see a flake that happened to pass.\" This could be clearer on how flakes are handled in the context of multiple runs or how to manage flaky tests more effectively.\n\n- \"witness is deliberately small: two zero-dependency files you can read before you pin them, one flip per mutant so every survivor names one line, refusals instead of greens (an empty run, a red baseline, a too-tight bound, an exemption without a reason), and a receipt whose anchor anyone re-derives by re-running it.\" This explanation could be more detailed on how the receipt is generated and how it can be independently verified.\n\n- \"The Action is a convenience around two commands, so any CI that can run Node works (this repository's own CI runs it on Node 20).\" This could be clearer on the exact commands and their interaction, especially for users who might not be familiar with the setup process."
+  },
+  {
+   "who": "CTO",
+   "part": 7,
+   "seconds": 166,
+   "reply": "- \"The same source, deterministic tests and the same gate give the same verdict on any machine.\" This statement is unclear without more details on how \"the same source\" is defined and maintained across different environments.\n\n- \"A hard kill mid-run once baked a live mutant into a fixture.\" It's not clear what a \"fixture\" is in this context and how it relates to the mutation testing process.\n\n- \"The fuzz behind those reasons could only see that on a comment holding an operator after the slash, and it found none.\" This sentence is unclear and uses terms that are not defined, such as \"fuzz\" and \"operator after the slash.\"\n\n- \"Powered by the Konomi architecture, created by Thomas Frumkin.\" While this is a statement, it does not provide any additional information about the product's functionality or benefits, making it less convincing in a technical context."
+  },
+  {
+   "who": "COO",
+   "part": 1,
+   "seconds": 210,
+   "reply": "- \"witness makes small mistakes in your code on purpose, one at a time, and runs your own tests each time.\" This is a bit vague. How exactly are these \"mistakes\" defined? Are they random or do they follow a specific pattern? More clarity on this would be helpful.\n\n- \"6 of 6 parts it checks came out clean, each on GitHub’s machines.\" What exactly does \"parts\" refer to? Are these parts of the codebase, or specific test cases? A more detailed explanation would be useful.\n\n- \"20 of 27 files still match the record of their last check. Shown in red: the rest changed since, and need checking again.\" This statement is a bit confusing. Does \"changed since\" mean the files have been modified since the last check, or something else? A clearer explanation would help.\n\n- \"The model's bill is its published per-token price converted at the ECB reference rate.\" This is a bit unclear. How is the \"per-token price\" calculated, and what exactly is the \"model's bill\"? More details on this would be helpful."
+  },
+  {
+   "who": "COO",
+   "part": 2,
+   "seconds": 203,
+   "reply": "- \"The gate itself, its records and the page's script were not changed. The script still reads the gate's own files when the page opens.\" This is unclear. Does \"the gate itself\" refer to the code or the records? It's not clear what exactly was not changed.\n\n- \"Claim W4 is red until they are made again.\" This is unclear. What does \"Claim W4\" refer to, and why is it \"red\"? What needs to be done to make it \"green\"?\n\n- \"Your data, who owns it, and support\" This is missing details. It's not clear what \"Your data\" refers to, and what kind of support is being offered.\n\n- \"The code is open under the MIT licence. It is supplied by AI Native Solutions.\" This is unconvincing. It would be more convincing to see a link to the repository or more details about AI Native Solutions."
+  },
+  {
+   "who": "COO",
+   "part": 3,
+   "seconds": 184,
+   "reply": "- \"pin the exact tag — the receipt fingerprints the gate, so a moving tag would move your anchor\": Could you clarify what you mean by \"moving tag\" and \"anchor\"? \n- \"The gate is two files; nothing is installed\": Could you provide more details on what these two files are and where they should be placed?\n- \"Every number in the diagram is filled in from that file when this page loads\": Could you explain how the numbers in the diagram are populated and how they relate to the actual run results?\n- \"The vendored proof-of-play verify re-runs the benchmark and refuses a receipt that does not reproduce, by cause\": Could you provide more details on what \"by cause\" means in this context?"
+  },
+  {
+   "who": "COO",
+   "part": 4,
+   "seconds": 203,
+   "reply": "- \"AI-written code is arriving faster than people can review it; this is the check that the tests keeping it honest are real.\" - How does this tool specifically ensure that AI-written code is caught by the tests?\n\n- \"The cost case below is computed from sourced public figures and your own numbers, and lists every source.\" - Where can I find the cost case mentioned here?\n\n- \"rolled out in the five steps above, one repository at a time.\" - What are these five steps? Can you provide more details?\n\n- \"given tests that are themselves deterministic, the same commit gives the same verdict every time, so it adds no flaky red builds and no arguments about whose machine is right.\" - Can you provide an example of how this deterministic nature works in practice?"
+  },
+  {
+   "who": "COO",
+   "part": 5,
+   "seconds": 169,
+   "reply": "- \"The cost case is in the box near the top of this page, where you can change its numbers.\" This is unclear as there is no box or cost case visible on the page I'm reading cold. \n- \"The five adoption steps above: report-only on one repository, close the survivors, make it required, grow the file list, keep the receipts.\" There are no five adoption steps mentioned in the previous parts, making this reference confusing.\n- \"The Action runs two more from the same tag, also zero-dependency ( ci.mjs and witness-bench.mjs ), and verify adds the vendored proof-of-play filter.mjs.\" It's not clear what \"verify\" is or how it fits into the process.\n- \"The MIT licence itself carries no warranty; any warranty, SLA or liability is what is agreed for your deployment.\" This is a bit vague and could be clearer on what exactly is being licensed and under what conditions."
+  },
+  {
+   "who": "COO",
+   "part": 6,
+   "seconds": 197,
+   "reply": "- \"The cost basis under vendor/sovereign-enterprise/ is data for the cost case on this page; the gate never reads it.\" This sentence is unclear. Does the gate use this data, or not? \n\n- \"witness only refuses a baseline that is red on its single honest run; it cannot see a flake that happened to pass.\" This is unconvincing. How does it handle flakes that consistently pass or fail?\n\n- \"witness is deliberately small: two zero-dependency files you can read before you pin them, one flip per mutant so every survivor names one line, refusals instead of greens (an empty run, a red baseline, a too-tight bound, an exemption without a reason), and a receipt whose anchor anyone re-derives by re-running it.\" This is hard to interpret. What exactly does \"refusals instead of greens\" mean in practice?\n\n- \"The Action is a convenience around two commands, so any CI that can run Node works (this repository's own CI runs it on Node 20).\" This is unclear. Does the Action provide any additional functionality beyond running the two commands?"
+  },
+  {
+   "who": "COO",
+   "part": 7,
+   "seconds": 174,
+   "reply": "- \"The same source, deterministic tests and the same gate give the same verdict on any machine.\" This statement is unclear without more context on what \"the same source\" and \"deterministic tests\" exactly entail.\n\n- \"A hard kill mid-run once baked a live mutant into a fixture.\" It's not clear what a \"fixture\" is in this context and how it relates to the mutation testing process.\n\n- \"The fuzz behind those reasons could only see that on a comment holding an operator after the slash, and it found none.\" This sentence is unclear and uses technical terms without proper context.\n\n- \"Powered by the Konomi architecture, created by Thomas Frumkin.\" While this is informative, it doesn't provide any details on how the Konomi architecture supports the functionality described."
+  },
+  {
+   "who": "OWNER",
+   "part": 1,
+   "seconds": 153,
+   "reply": "- \"witness makes small mistakes in your code on purpose, one at a time, and runs your own tests each time.\" This is a bit unclear. Could you explain what you mean by \"small mistakes\"? Are these intentional errors or bugs that the tool intentionally introduces?"
+  },
+  {
+   "who": "OWNER",
+   "part": 2,
+   "seconds": 177,
+   "reply": "- \"DESNZ Quarterly Energy Prices, Sept 2026\" — This seems like a specific data source, but I'm not sure how it directly relates to the product's functionality or cost.\n- \"Intel Core i7-1255U Processor Base Power\" — I'm not sure how the base power of this processor relates to the product's performance or cost.\n- \"Claude Sonnet 5 (API)\" — This is a specific API, but I'm not clear on how it fits into the product's functionality or what it contributes.\n- \"£0.75396 per $\" — This exchange rate seems outdated and irrelevant to the product's cost or functionality."
+  },
+  {
+   "who": "OWNER",
+   "part": 3,
+   "seconds": 203,
+   "reply": "- \"pin the exact tag — the receipt fingerprints the gate, so a moving tag would move your anchor\" - This sentence is a bit unclear. Could you explain what \"pin the exact tag\" means in more detail?\n\n- \"Every number in the diagram is filled in from that file when this page loads.\" - I'm not sure how to interpret this. Could you provide an example or clarify what specific numbers are being referred to?\n\n- \"The gate is turned on itself: every organ below is mutation-gated in this repo's own CI.\" - I'm not entirely sure what \"mutation-gated\" means in this context. Could you provide a more detailed explanation?\n\n- \"action-dogfood runs it three ways on every push: it must pass a boundary-pinning suite, and it must fail a theatre suite and a function that throws.\" - I'm not familiar with the term \"dogfood.\" Could you explain what this means in simpler terms?"
+  },
+  {
+   "who": "OWNER",
+   "part": 4,
+   "seconds": 126,
+   "reply": "- \"clone at a pinned commit, run the bench, refuse unknown repos outside a container\" - What does \"run the bench\" mean, and what is a \"container\" in this context?"
+  },
+  {
+   "who": "OWNER",
+   "part": 5,
+   "seconds": 225,
+   "reply": "- \"The cost case is in the box near the top of this page, where you can change its numbers.\" This is unclear because there is no box or cost case visible on the page I'm reading.\n\n- \"The served witness.mjs on this page hashes to 54ee52fd685b67d4bcb19609b65a25fc24b040a1aaf08bc7017bad852b7d9fbb (SHA-256, LF line endings), so you can compare it with your clone.\" This is unconvincing because I cannot see the hash or the file on the page.\n\n- \"The five adoption steps above: report-only on one repository, close the survivors, make it required, grow the file list, keep the receipts.\" This is missing because I do not see the five adoption steps mentioned earlier in the text.\n\n- \"The cost case is in the box near the top of this page, where you can change its numbers.\" This is unconvincing because there is no box or cost case visible on the page I'm reading."
+  },
+  {
+   "who": "OWNER",
+   "part": 6,
+   "seconds": 203,
+   "reply": "- \"The cost basis under vendor/sovereign-enterprise/ is data for the cost case on this page; the gate never reads it.\" This sentence is unclear about how the cost data is used or relevant to the gate process.\n\n- \"witness only refuses a baseline that is red on its single honest run; it cannot see a flake that happened to pass.\" This statement is a bit confusing. It would be clearer if it specified what \"refuses\" means in this context.\n\n- \"witness is deliberately small: two zero-dependency files you can read before you pin them, one flip per mutant so every survivor names one line, refusals instead of greens (an empty run, a red baseline, a too-tight bound, an exemption without a reason), and a receipt whose anchor anyone re-derives by re-running it.\" This explanation could be more straightforward. It would be helpful to have a brief definition of what \"refusals instead of greens\" means.\n\n- \"The Action is a convenience around two commands, so any CI that can run Node works (this repository's own CI runs it on Node 20).\" This sentence could be more explicit about the exact commands and their purpose."
+  },
+  {
+   "who": "OWNER",
+   "part": 7,
+   "seconds": 170,
+   "reply": "- \"The common shape is a suite for isPositive that checks 1 and -1 but never 0 ; the day someone writes n >= 0 , every test still passes.\" I'm not sure how this specific example translates to a broader issue without more context.\n\n- \"Coverage does not see this — the line was executed.\" I'm unclear on how coverage tools would fail to detect this specific issue.\n\n- \"It will not accept a per-mutant bound under 2 × the honest run, which would let timeouts score a perfect result.\" I'm unsure what \"per-mutant bound\" means in this context.\n\n- \"A hard kill mid-run once baked a live mutant into a fixture.\" I'm not clear on what \"baked a live mutant into a fixture\" means or how this relates to the overall process."
+  }
+ ],
+ "finished": "2026-11-29T13:34:38.255Z",
+ "snapshotSha256": "f8de094441828f875d5feb8b9f581e5e933e4f043558f02364ec526cbdb025e3",
+ "note": "The file field was a local path; it is replaced by the page name and the SHA-256 of the exact page the walk read. Every reading is as the tool wrote it."
+}

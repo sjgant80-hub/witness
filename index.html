@@ -274,7 +274,8 @@ ul.walk li{margin:.4em 0}
   <div class="wrap hero-in">
     <p class="eyebrow reveal">A check on your tests, not your code</p>
     <h1>Green tests can still miss a bug. <em>witness shows you where.</em></h1>
-    <p class="lede reveal">witness makes small mistakes in your code on purpose, one at a time, and runs your own tests each time. A mistake your tests miss is a line they do not really guard. It names that line, and writes a record anyone can check again.</p>
+    <p class="lede reveal">witness makes small mistakes in your code on purpose, one at a time, such as turning a > into a >=. Each time, it runs your own tests. A mistake your tests miss is a line they do not really guard.</p>
+    <p class="sub reveal">It names that line, and writes a record anyone can check again.</p>
   </div>
   <p class="facet" id="facet" aria-live="polite">6 of 7 claims held · 1 failed, kept in view · point at the crystal</p>
 </header>
@@ -285,7 +286,7 @@ ul.walk li{margin:.4em 0}
   <div class="wrap">
     <p class="kline reveal">Measured, not claimed</p>
     <h2 class="claim reveal">Read from its own records. <b>Press “receipt” under a number to open the file it comes from.</b></h2>
-    <div class="stats"><div class="stat reveal"><div class="n"><span class="now">121</span><span class="was" style="font-size:.42em"> of 131</span></div><div class="lab">planted mistakes in its own code that its own tests caught. The 10 left change nothing, and each has a written reason.</div><a class="src" href="receipts/ci/witness-gate.json">receipt: its own check ↗</a></div><div class="stat reveal"><div class="n"><span class="now">6</span><span class="was" style="font-size:.42em"> of 6</span></div><div class="lab">parts it checks came out clean, each on GitHub’s machines.</div><a class="src" href="claims.json">receipt: the claims, from the records ↗</a></div><div class="stat reveal"><div class="n"><span class="bad">20</span><span class="was" style="font-size:.42em"> of 27</span></div><div class="lab">files still match the record of their last check. Shown in red: the rest changed since, and need checking again.</div><a class="src" href="claims.json">receipt: claim W4 ↗</a></div></div>
+    <div class="stats"><div class="stat reveal"><div class="n"><span class="now">121</span><span class="was" style="font-size:.42em"> of 131</span></div><div class="lab">planted mistakes in its own code that its own tests caught. The 10 left change nothing, and each has a written reason.</div><a class="src" href="receipts/ci/witness-gate.json">receipt: its own check ↗</a></div><div class="stat reveal"><div class="n"><span class="now">6</span><span class="was" style="font-size:.42em"> of 6</span></div><div class="lab">parts of its own code came out clean when it checked them: the gate, its runner, the cost case and the rest. Each ran on GitHub’s machines.</div><a class="src" href="claims.json">receipt: the claims, from the records ↗</a></div><div class="stat reveal"><div class="n"><span class="bad">20</span><span class="was" style="font-size:.42em"> of 27</span></div><div class="lab">files still match the record of their last check. Shown in red: the others changed after their last check, so their records must be made again.</div><a class="src" href="claims.json">receipt: claim W4 ↗</a></div></div>
   </div>
 </section>
 
@@ -358,7 +359,7 @@ ul.walk li{margin:.4em 0}
       <p>Its seven claims were written after the records they check. They check the record; they were not bars set first.</p>
       <p>No outside team runs it in their CI yet.</p></div></details>
     <details class="honest reveal"><summary>What can go wrong</summary><div class="in">
-      <p>Some of its own records are older than the code they describe. Claim W4 is red until they are made again.</p>
+      <p>Some of its own records are older than the code they describe. Claim W4 (its records match the code as it is now) is red until those records are made again.</p>
       <p>It runs your tests many times, so it is slow on a big suite. Flaky tests make it flaky too.</p>
       <p>Some planted mistakes can never be caught, because they change nothing. Each one excused needs a written reason.</p></div></details>
     <details class="honest reveal"><summary>Your data, who owns it, and support</summary><div class="in">
@@ -369,7 +370,7 @@ ul.walk li{margin:.4em 0}
       <p>This page was rebuilt to the house standard. Every part of the old page is below, one click away. The cost box moved to the top.</p>
       <p>The gate itself, its records and the page's script were not changed. The script still reads the gate's own files when the page opens.</p></div></details>
     <details class="honest reveal"><summary>What a buyer walk found, and what was done</summary><div class="in">
-      <p>This page was rebuilt to the house standard on 28 November 2026. Its buyer walk is still owed: a local model has not yet read it as a buyer would. It will run when the machine is free, and what it finds will be shown here.</p></div></details>
+      <p>A local AI model (qwen2.5:7b) read this page cold as 4 buyers: 28 readings. Kar checked each point. 4 of 8 were fixed.</p><ul class="walk"><li><b>Fixed.</b> &quot;Small mistakes in your code on purpose&quot; did not say what kind (all four buyers). <span class="muted">The opening now gives one: turning a &gt; into a &gt;=, one at a time, with your own tests run each time.</span></li><li><b>Fixed.</b> &quot;6 of 6 parts&quot;: parts of what? (three buyers) <span class="muted">The receipt now says parts of its own code, and names them: the gate, its runner, the cost case and the rest, each run on GitHub's machines.</span></li><li><b>Fixed.</b> &quot;The rest changed since, and need checking again&quot; was unclear. <span class="muted">The red receipt now says the other files changed after their last check, so their records must be made again.</span></li><li><b>Fixed.</b> &quot;Claim W4 is red until they are made again&quot;: what is W4? <span class="muted">The limits now say what W4 is: its records match the code as it is now.</span></li><li><b>Not changed.</b> The cost case's sources (DESNZ energy prices, the Intel processor's power, the ECB exchange rate, the cloud model's price) are not explained. <span class="muted">They are the old cost box's own sourced figures, each listed with a link to its source one click inside the box; changing them would change a record.</span></li><li><b>Not changed.</b> &quot;Your numbers in; the kernel computes the rest&quot; is technical. <span class="muted">It is the old box's own description, kept word for word one click away; the plain line in view says the same.</span></li><li><b>Not changed.</b> The supplier's credentials and track record. <span class="muted">The page says plainly that no outside team runs it in their CI yet; support is agreed per deployment.</span></li><li><b>Not changed.</b> The Konomi credit line explains nothing. <span class="muted">It is a fixed credit line, written as the estate's rules require.</span></li></ul></div></details>
   </div>
 </section>
 

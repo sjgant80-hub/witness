@@ -85,8 +85,8 @@ const failed = C.claims.filter((c) => !c.pass);
 const ofN = (a, b, cls) => `<span class="${cls}">${a}</span><span class="was" style="font-size:.42em"> of ${b}</span>`;
 const receipts = [
   { n: ofN(w1[1], w1[2], +w1[4] === 0 ? 'now' : 'bad'), lab: `planted mistakes in its own code that its own tests caught. The ${w1[3]} left change nothing, and each has a written reason.`, src: 'receipts/ci/witness-gate.json', what: 'its own check' },
-  { n: ofN(w3[1], w3[2], w3[1] === w3[2] ? 'now' : 'bad'), lab: 'parts it checks came out clean, each on GitHub’s machines.', src: 'claims.json', what: 'the claims, from the records' },
-  { n: ofN(w4[1], w4[2], w4[1] === w4[2] ? 'now' : 'bad'), lab: 'files still match the record of their last check. Shown in red: the rest changed since, and need checking again.', src: 'claims.json', what: 'claim W4' },
+  { n: ofN(w3[1], w3[2], w3[1] === w3[2] ? 'now' : 'bad'), lab: 'parts of its own code came out clean when it checked them: the gate, its runner, the cost case and the rest. Each ran on GitHub’s machines.', src: 'claims.json', what: 'the claims, from the records' },
+  { n: ofN(w4[1], w4[2], w4[1] === w4[2] ? 'now' : 'bad'), lab: 'files still match the record of their last check. Shown in red: the others changed after their last check, so their records must be made again.', src: 'claims.json', what: 'claim W4' },
 ];
 const receiptsHtml = receipts.map((r) => `<div class="stat reveal"><div class="n">${r.n}</div><div class="lab">${esc(r.lab)}</div><a class="src" href="${r.src}">receipt: ${esc(r.what)} ↗</a></div>`).join('');
 
@@ -151,7 +151,8 @@ ${LOCAL_CSS.trim()}
   <div class="wrap hero-in">
     <p class="eyebrow reveal">A check on your tests, not your code</p>
     <h1>Green tests can still miss a bug. <em>witness shows you where.</em></h1>
-    <p class="lede reveal">witness makes small mistakes in your code on purpose, one at a time, and runs your own tests each time. A mistake your tests miss is a line they do not really guard. It names that line, and writes a record anyone can check again.</p>
+    <p class="lede reveal">witness makes small mistakes in your code on purpose, one at a time, such as turning a > into a >=. Each time, it runs your own tests. A mistake your tests miss is a line they do not really guard.</p>
+    <p class="sub reveal">It names that line, and writes a record anyone can check again.</p>
   </div>
   <p class="facet" id="facet" aria-live="polite">${C.passed} of ${C.total} claims held · ${failed.length} failed, kept in view · point at the crystal</p>
 </header>
@@ -211,7 +212,7 @@ ${LOCAL_CSS.trim()}
       <p>Its seven claims were written after the records they check. They check the record; they were not bars set first.</p>
       <p>No outside team runs it in their CI yet.</p></div></details>
     <details class="honest reveal"><summary>What can go wrong</summary><div class="in">
-      <p>Some of its own records are older than the code they describe. Claim W4 is red until they are made again.</p>
+      <p>Some of its own records are older than the code they describe. Claim W4 (its records match the code as it is now) is red until those records are made again.</p>
       <p>It runs your tests many times, so it is slow on a big suite. Flaky tests make it flaky too.</p>
       <p>Some planted mistakes can never be caught, because they change nothing. Each one excused needs a written reason.</p></div></details>
     <details class="honest reveal"><summary>Your data, who owns it, and support</summary><div class="in">
