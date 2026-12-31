@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8').split('\r\n').join('\n');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const text = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
-const CREDIT = 'Powered by the Konomi architecture, created by Thomas Frumkin.';
+const CREDIT = 'Powered by the Konomi architecture, created by Thomas Frumkin.<br>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.';
 const SUPPLIER = '<a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>';
 
 // ---- the old page, taken apart (nothing is thrown away) ------------------------------------------------------------
@@ -244,6 +244,7 @@ ${folds}
 </main>
 ${moduleScript}
 <script type="module" src="page/house.mjs"></script>
+  <script type="module" src="kit/receipt.js"></script>
 </body>
 </html>
 `;
